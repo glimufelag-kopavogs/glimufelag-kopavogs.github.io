@@ -3,22 +3,19 @@ import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import schedule from '../data/schedule.json';
 import motData from '../data/mot.json';
+import prices from '../data/prices.json';
 import site from '../data/site.json';
 const posts = (await getCollection('frettir', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 const fmt = (d: Date) => d.toLocaleDateString('is-IS', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const uh = schedule.ungmennahopar;
-const hopar = [
-  { heiti: 'Börn', aldur: '3–8 ára', lina: `${uh[0].hopur} og ${uh[1].hopur}. Gi og NoGi.`, href: '/ungmennastarf#hopar' },
-  { heiti: 'Ungmenni', aldur: '9–17 ára', lina: `${uh[2].hopur} og ${uh[3].hopur}. Gi og NoGi.`, href: '/ungmennastarf#hopar' },
-  { heiti: 'Fullorðnir', aldur: 'Allir tímar', lina: 'Gi og NoGi, alla daga', href: '/aefingatafla' },
-  { heiti: 'Byrjendur', aldur: 'Byrjendanámskeið', lina: 'Þri og fim kl. 19:30', href: '/verdskra#byrjendanamskeid' },
-];
+// Heiti krakkatíma: „3–5 ára“, „9–13 / 14–17“ → bæta „ára“ við ef heitið endar á tölu
+const krakkaHeiti = (s: string) => (/\d$/.test(s) ? `${s} ára` : s);
 const timar = [
   ...schedule.fullordnir.map((t) => ({ d: t.dagur, fra: t.fra, til: t.til, h: t.timi, t: t.tegund, hopur: 'Fullorðnir' })),
-  ...schedule.ungmenni.map((t) => ({ d: t.dagur, fra: t.fra, til: t.til, h: t.timi, t: t.tegund, hopur: 'Krakkar' })),
-];
+  ...schedule.ungmenni.map((t) => ({ d: t.dagur, fra: t.fra, til: t.til, h: krakkaHeiti(t.timi), t: t.tegund, hopur: 'Krakkar' })),
+].sort((a, b) => a.fra.localeCompare(b.fra));
+const dagar = ['Mánudagur', 'Þriðjudagur', 'Miðvikudagur', 'Fimmtudagur', 'Föstudagur', 'Laugardagur', 'Sunnudagur'];
 // Lokadagsetning móts reiknuð úr textanum (síðasti dagur + mánuður + ár)
 const man = ['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
 const endir = (s: string) => {
@@ -33,76 +30,118 @@ const endir = (s: string) => {
 const mot = motData.mot.map((m) => ({ ...m, endir: endir(m.dags) }));
 ---
 <Base title="Forsíða">
-  <section class="hero hero-home">
-    <div class="container">
-      <h1>Uppgjafarglíma fyrir <span class="hl">alla</span>.</h1>
-      <p class="lead">Brasilískt jiu jitsu í Kópavogi. Gi og NoGi.</p>
-      <div class="btn-row">
-        <a class="btn btn-accent" href={site.skraning_almenn} target="_blank" rel="noopener">Skrá á æfingu</a>
-        <a class="btn btn-ghost" href="/aefingatafla">Æfingatafla</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section idag" id="aefingar-i-dag">
-    <div class="container">
-      <div class="idag-head">
-        <h2 id="naestu-titill">Æfingar í dag</h2>
-        <div class="idag-filter" role="group" aria-label="Sía eftir hópi">
-          <button type="button" class="is-on" data-f="">Allir</button>
-          <button type="button" data-f="Fullorðnir">Fullorðnir</button>
-          <button type="button" data-f="Krakkar">Krakkar 3–17</button>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Brasilískt jiu jitsu · Kópavogi</span>
+        <h1>Uppgjafar&shy;glíma fyrir <em>alla</em>.</h1>
+        <p class="lead">Gi og NoGi fyrir fullorðna, byrjendur og krakka frá þriggja ára aldri.</p>
+        <div class="btn-row">
+          <a class="btn btn-accent arrow" href={site.skraning_almenn} target="_blank" rel="noopener">Skrá á æfingu </a>
+          <a class="btn" href="/aefingatafla">Æfingatafla</a>
         </div>
       </div>
-      <div class="idag-list" id="naestu-aefingar"><p class="muted">Sjá <a href="/aefingatafla">æfingatöflu</a>.</p></div>
-      <a class="btn btn-accent btn-big" href="/aefingatafla">Sjá alla æfingatöfluna →</a>
+      <aside class="idag" id="aefingar-i-dag" aria-labelledby="naestu-titill">
+        <div class="idag-head"><h2 id="naestu-titill">Æfingar í dag</h2><span class="onn">{schedule.onn}</span></div>
+        <div class="idag-filter" role="group" aria-label="Sía eftir hópi">
+          <button type="button" class="chip on" data-f="">Allir</button>
+          <button type="button" class="chip" data-f="Fullorðnir">Fullorðnir</button>
+          <button type="button" class="chip" data-f="Krakkar">Krakkar 3–17</button>
+        </div>
+        <div class="idag-list" id="naestu-aefingar"><p>Sjá <a href="/aefingatafla">æfingatöflu</a>.</p></div>
+        <a class="btn arrow" href="/aefingatafla">Öll æfingataflan </a>
+      </aside>
     </div>
   </section>
 
-  <section class="section section-alt">
+  <div class="belti" aria-hidden="true"></div>
+
+  <section class="section" id="hopar">
     <div class="container">
-      <h2>Finndu hópinn þinn</h2>
-      <div class="grid grid-4 cards-compact">
-        {hopar.map((h) => (
-          <a class="card group-card" href={h.href}>
-            <div class="meta">{h.aldur}</div>
-            <h3>{h.heiti}</h3>
-            <div class="meta">{h.lina}</div>
+      <div class="sec-head">
+        <div><span class="eyebrow">Hópar</span><h2>Finndu hópinn þinn</h2></div>
+        <p class="muted" style="margin:0">{schedule.onn}: {schedule.timabil_ungmenna}</p>
+      </div>
+      <div class="hopar">
+        {schedule.ungmennahopar.map((h) => (
+          <a class="hopur" href="/ungmennastarf#hopar">
+            <div class="num">{h.hopur.replace(' ára', '')}<small>ára</small></div>
+            <div class="f">Fædd {h.faedingarar}</div>
+            <ul>{h.aefingar.map((a) => <li>{a}</li>)}</ul>
+            <span class="go">Skoða hóp →</span>
           </a>
         ))}
+        <a class="hopur breid" href="/aefingatafla">
+          <div><h3>Fullorðnir</h3><p>Gi og NoGi alla daga vikunnar, hádegi og kvöld.</p></div>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+        <a class="hopur breid" href="/verdskra#byrjendanamskeid">
+          <div><h3>Byrjendur</h3><p>{prices.byrjendanamskeid.lysing}</p></div>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
       </div>
     </div>
   </section>
 
+  <section class="section section-alt" id="vikan">
+    <div class="container">
+      <div class="sec-head">
+        <div><span class="eyebrow">Æfingatafla · {schedule.onn}</span><h2>Vikan</h2></div>
+        <div class="vika-sia" role="group" aria-label="Sía eftir hópi">
+          <button type="button" class="chip on" data-f="">Allir</button>
+          <button type="button" class="chip" data-f="Fullorðnir">Fullorðnir</button>
+          <button type="button" class="chip" data-f="Krakkar">Krakkar 3–17</button>
+        </div>
+      </div>
+      <div class="vika">
+        {dagar.map((d) => (
+          <div class="dagur" data-dagur={d}>
+            <h3>{d}</h3>
+            <div class="timar">
+              {timar.filter((t) => t.d === d).map((t) => (
+                <span class={`timi${t.hopur === 'Krakkar' ? ' k' : ''}`} data-hopur={t.hopur}><b>{t.fra}–{t.til}</b>{t.h}{t.t && <span>{t.t}</span>}</span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="skyring"><span><i></i>Fullorðnir</span><span><i class="k"></i>Krakkar 3–17 ára</span><span>{schedule.stadur}</span><a href="/aefingatafla">Nánari æfingatafla →</a></div>
+    </div>
+  </section>
 
   <section class="section">
-    <div class="container">
-      <h2>Nýjast</h2>
-      <div class="news-list">
+    <div class="container tvennt">
+      <div>
+        <div class="sec-head"><div><span class="eyebrow">Fréttir</span><h2>Nýjast</h2></div></div>
         {posts.map((p) => (
-          <a class="news-item" href={`/frettir/${p.id}/`}>
+          <a class="frett" href={`/frettir/${p.id}/`}>
             <time datetime={p.data.date.toISOString().slice(0, 10)}>{fmt(p.data.date)}</time>
             <h3>{p.data.title}</h3>
           </a>
         ))}
+        <a class="btn arrow undir" href="/frettir/">Allar fréttir </a>
       </div>
-      <a class="btn btn-ghost" href="/frettir/" style="margin-top:28px">Allar fréttir</a>
+      <div>
+        <div class="sec-head"><div><span class="eyebrow">Keppni</span><h2>Næstu mót</h2></div></div>
+        <div id="mot-listi">
+          {mot.map((m) => (
+            <a class="mot-item" href="/mot" data-endir={m.endir}>
+              <time>{m.dags}</time>
+              <h3>{m.heiti}</h3>
+              {(m.lysing || m.athugasemd) && <p>{[m.lysing, m.athugasemd].filter(Boolean).join(' ')}</p>}
+            </a>
+          ))}
+        </div>
+        <p class="muted" id="engin-mot" hidden>Engin mót skráð í bili.</p>
+        <a class="btn arrow undir" href="/mot">Öll mót </a>
+      </div>
     </div>
   </section>
 
-  <section class="section section-alt">
-    <div class="container">
-      <h2>Næstu mót</h2>
-      <div class="news-list" id="mot-listi">
-        {mot.map((m) => (
-          <a class="news-item mot-item" href="/mot" data-endir={m.endir}>
-            <time>{m.dags}</time>
-            <div><h3>{m.heiti}</h3>{(m.lysing || m.athugasemd) && <p>{[m.lysing, m.athugasemd].filter(Boolean).join(' ')}</p>}</div>
-          </a>
-        ))}
-      </div>
-      <p class="muted" id="engin-mot" hidden>Engin mót skráð í bili.</p>
-      <a class="btn btn-ghost" href="/mot" style="margin-top:28px">Öll mót</a>
+  <section class="cta">
+    <div class="container cta-in">
+      <div><h2>Komdu á dýnuna.</h2><p>Öll skráning fer fram í Abler, bæði fyrir fullorðna og krakka.</p></div>
+      <a class="btn btn-big arrow" href="/hafa-samband#skraning">Skráning </a>
     </div>
   </section>
 
@@ -112,32 +151,41 @@ const mot = motData.mot.map((m) => ({ ...m, endir: endir(m.dags) }));
     const wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday);
     const nu = `${p.hour}:${p.minute}`;
     const idag = `${p.year}-${p.month}-${p.day}`;
-    let listi = [], titill = 'Næstu æfingar';
-    for (let i = 0; i < 7 && !listi.length; i++) {
+
+    // Æfingar í dag (eða næsta dag með æfingum ef dagurinn er búinn)
+    let listi = [], i = 0;
+    for (; i < 7; i++) {
       const dagur = dagar[(wd + i) % 7];
-      listi = timar.filter((t) => t.d === dagur && (i > 0 || t.til > nu)).sort((a, b) => a.fra.localeCompare(b.fra));
-      if (listi.length) titill = i === 0 ? 'Æfingar í dag' : i === 1 ? 'Æfingar á morgun' : `Æfingar á ${dagur.toLowerCase()}`;
+      listi = timar.filter((t) => t.d === dagur && (i > 0 || t.til > nu));
+      if (listi.length) break;
     }
     const el = document.getElementById('naestu-aefingar');
     if (listi.length) {
-      document.getElementById('naestu-titill').textContent = titill;
+      document.getElementById('naestu-titill').textContent = i === 0 ? 'Æfingar í dag' : i === 1 ? 'Æfingar á morgun' : dagar[(wd + i) % 7];
       el.innerHTML = '';
       for (const t of listi) {
         const a = document.createElement('a');
-        a.className = 'idag-row' + (t.hopur === 'Fullorðnir' ? ' g-full' : ' g-krakkar'); a.href = '/aefingatafla';
+        a.className = 'idag-row' + (i === 0 && t.fra <= nu ? ' nuna' : ''); a.href = '/aefingatafla';
         a.dataset.hopur = t.hopur;
-        a.innerHTML = `<span class="idag-time"></span><span class="idag-name"></span><span class="idag-tags"><span class="idag-g"></span><span class="tg"></span></span>`;
+        a.innerHTML = '<span class="idag-time"></span><span class="idag-name"><span></span><small></small></span>';
         a.querySelector('.idag-time').textContent = `${t.fra}–${t.til}`;
-        a.querySelector('.idag-name').textContent = t.h;
-        a.querySelector('.idag-g').textContent = t.hopur === 'Krakkar' ? 'Krakkar 3–17' : t.hopur;
-        a.querySelector('.tg').textContent = t.t;
+        a.querySelector('.idag-name span').textContent = t.h;
+        a.querySelector('.idag-name small').textContent = t.hopur;
+        if (t.t) { const g = document.createElement('span'); g.className = 'idag-tag'; g.textContent = t.t; a.appendChild(g); }
         el.appendChild(a);
       }
-      document.querySelectorAll('.idag-filter button').forEach((b) => b.addEventListener('click', () => {
-        document.querySelectorAll('.idag-filter button').forEach((x) => x.classList.toggle('is-on', x === b));
-        el.querySelectorAll('.idag-row').forEach((r) => { r.hidden = !!b.dataset.f && r.dataset.hopur !== b.dataset.f; });
-      }));
     }
+    // Hópasíur (í dag og vikan)
+    const sia = (hopur, radir) => document.querySelector(hopur).addEventListener('click', (e) => {
+      const b = e.target.closest('.chip'); if (!b) return;
+      document.querySelectorAll(`${hopur} .chip`).forEach((x) => x.classList.toggle('on', x === b));
+      document.querySelectorAll(radir).forEach((r) => { r.hidden = !!b.dataset.f && r.dataset.hopur !== b.dataset.f; });
+    });
+    sia('.idag-filter', '#naestu-aefingar .idag-row');
+    sia('.vika-sia', '.vika .timi');
+    // Dagurinn í dag merktur í vikunni
+    document.querySelector(`.dagur[data-dagur="${dagar[wd]}"]`)?.classList.add('idg');
+    // Liðin mót falin
     let synileg = 0;
     document.querySelectorAll('.mot-item').forEach((m) => {
       const e = m.dataset.endir;

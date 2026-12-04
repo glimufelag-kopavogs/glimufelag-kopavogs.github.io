@@ -32,7 +32,7 @@ const hlutar = [
     </div>
   </section>
   {hlutar.map((h) => (
-    <section class="section" style="padding-block:2rem">
+    <section class="section" style="padding-block:2.2rem">
       <div class="container">
         <details class="coach-group" open>
           <summary><h2>{h.titill}</h2><span class="coach-count">{h.thjalfarar.length}</span><span class="chev" aria-hidden="true"></span></summary>
@@ -58,10 +58,10 @@ const hlutar = [
       .coach-group > summary { pointer-events: none; cursor: default; }
     }
     @media (max-width: 768px) {
-      .coach-group { border: 1px solid rgba(127,127,127,.25); border-radius: 14px; overflow: hidden; }
+      .coach-group { border: 2px solid var(--ink); border-radius: 20px; overflow: hidden; }
       .coach-group > summary { cursor: pointer; margin: 0; padding: 1rem 1.1rem; min-height: 56px; -webkit-tap-highlight-color: transparent; }
       .coach-group > summary h2 { font-size: 1.25rem; flex: 1; }
-      .coach-count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.8rem; height: 1.8rem; padding: 0 .5rem; border-radius: 999px; background: #ff3d81; color: #fff; font-size: .85rem; font-weight: 700; }
+      .coach-count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.8rem; height: 1.8rem; padding: 0 .5rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .85rem; font-weight: 700; }
       .chev { display: block; width: .7rem; height: .7rem; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); transition: transform .2s; margin: 0 .3rem .3rem; }
       .coach-group[open] > summary .chev { transform: rotate(-135deg); margin-top: .4rem; margin-bottom: 0; }
       .coach-group > .grid { padding: 0 1rem 1rem; }
