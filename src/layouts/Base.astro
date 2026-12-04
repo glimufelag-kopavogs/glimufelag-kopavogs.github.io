@@ -14,8 +14,16 @@ const nav = [
   { href: '/mot', label: 'Mót' },
   { href: '/hafa-samband', label: 'Hafa samband' },
 ];
+// Litir í litaflipanum. Gildin verða að stemma við :root[data-litur] í global.css.
+const litir = [
+  { id: '', heiti: 'Blár', hex: '#1d4ed8' },
+  { id: 'bleikur', heiti: 'Bleikur', hex: '#d81b60' },
+  { id: 'raudur', heiti: 'Rauður', hex: '#c8281c' },
+  { id: 'graenn', heiti: 'Grænn', hex: '#0f7a4d' },
+];
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const fullTitle = title === 'Forsíða' ? `${site.nafn} (${site.stytting})` : `${title} | ${site.nafn} (${site.stytting})`;
+const simi = site.simi.replace(/(\d{3})(\d{4})/, '$1 $2');
 ---
 <!doctype html>
 <html lang="is">
@@ -28,19 +36,34 @@ const fullTitle = title === 'Forsíða' ? `${site.nafn} (${site.stytting})` : `$
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" />
-    <meta name="theme-color" content="#0e1013" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap" />
+    <meta name="theme-color" content="#f4f1ea" />
     <title>{fullTitle}</title>
+    <!-- Valinn litur settur áður en síðan teiknast, svo hún blikki ekki í sjálfgefna litnum -->
+    <script is:inline>
+      try { const l = localStorage.getItem('gfk-litur'); if (l) document.documentElement.dataset.litur = l; } catch {}
+    </script>
   </head>
   <body>
     <div class="draft-banner">Drög · <span class="badge">Til staðfestingar</span> = á eftir að staðfesta</div>
     <header class="site-header">
       <div class="container header-inner">
         <a class="logo-link" href="/">
-          <img src="/gfk-logo-white.svg" alt="Glímufélag Kópavogs (GFK)" width="150" height="46" />
+          <img src="/gfk-logo-white.svg" alt="Glímufélag Kópavogs (GFK)" width="130" height="40" />
           <span class="sr-only">– forsíða</span>
         </a>
-        <a class="btn btn-accent mobile-tafla" href="/aefingatafla">Æfingatafla</a>
+        <nav class="nav-desktop" aria-label="Aðalvalmynd">
+          {nav.slice(1).map((n) => <a href={n.href} class={isActive(n.href) ? 'active' : ''}>{n.label}</a>)}
+        </nav>
+        <details class="litur">
+          <summary aria-label="Velja lit síðunnar"><i></i><span>Litur</span></summary>
+          <div class="litur-val" role="group" aria-label="Litur síðunnar">
+            {litir.map((l) => (
+              <button type="button" data-l={l.id} aria-pressed={l.id === '' ? 'true' : 'false'}><i style={`background:${l.hex}`}></i>{l.heiti}</button>
+            ))}
+          </div>
+        </details>
+        <a class="btn btn-accent btn-sm btn-skra" href="/hafa-samband#skraning">Skráning</a>
         <details class="nav-toggle">
           <summary aria-label="Valmynd"><span></span><span></span><span></span></summary>
           <nav class="nav-mobile" aria-label="Aðalvalmynd (farsími)">
@@ -48,20 +71,51 @@ const fullTitle = title === 'Forsíða' ? `${site.nafn} (${site.stytting})` : `$
             <a class="btn btn-accent" href="/hafa-samband#skraning">Skráðu þig</a>
           </nav>
         </details>
-        <nav class="nav-desktop" aria-label="Aðalvalmynd">
-          {nav.slice(1).map((n) => <a href={n.href} class={[isActive(n.href) ? 'active' : '', n.href === '/aefingatafla' ? 'nav-tafla' : ''].join(' ')}>{n.label}</a>)}
-          <a class="btn btn-accent btn-sm" href="/hafa-samband#skraning">Skráðu þig</a>
-        </nav>
       </div>
     </header>
     <main>
       <slot />
     </main>
     <footer class="site-footer">
-      <div class="container footer-row">
-        <a class="logo-link" href="/"><img src="/gfk-logo-white.svg" alt="Glímufélag Kópavogs (GFK)" width="143" height="44" /></a>
-        <p class="muted small">{site.heimilisfang} · <a href={`tel:+354${site.simi}`}>{site.simi}</a> · <a href={`mailto:${site.netfang}`}>{site.netfang}</a> · <a href={site.instagram} target="_blank" rel="noopener">Instagram</a> · <a href={site.skraning_almenn} target="_blank" rel="noopener">Skráning á Abler</a></p>
+      <div class="container footer-grid">
+        <div>
+          <a class="logo-link" href="/"><img src="/gfk-logo-white.svg" alt="Glímufélag Kópavogs (GFK)" width="175" height="54" /></a>
+          <p>{site.heimilisfang}</p>
+        </div>
+        <div>
+          <h4>Hafa samband</h4>
+          <a href={`tel:+354${site.simi}`}>{simi}</a>
+          <a href={`mailto:${site.netfang}`}>{site.netfang}</a>
+          <a href={`mailto:${site.netfang_gfk}`}>{site.netfang_gfk}</a>
+        </div>
+        <div>
+          <h4>Fylgstu með</h4>
+          <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>
+          <a href={site.skraning_almenn} target="_blank" rel="noopener">Skráning á Abler</a>
+          <a href={site.smoothcomp} target="_blank" rel="noopener">Úrslit á Smoothcomp</a>
+        </div>
       </div>
     </footer>
+    <script is:inline>
+      (() => {
+        // Litaflipi: valið geymist í vafra gestsins
+        const flipi = document.querySelector('.litur');
+        const merkja = (l) => flipi.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.l === l)));
+        const valinn = document.documentElement.dataset.litur || '';
+        if (flipi.querySelector(`button[data-l="${valinn}"]`)) merkja(valinn); else delete document.documentElement.dataset.litur;
+        flipi.addEventListener('click', (e) => {
+          const b = e.target.closest('.litur-val button'); if (!b) return;
+          if (b.dataset.l) document.documentElement.dataset.litur = b.dataset.l; else delete document.documentElement.dataset.litur;
+          merkja(b.dataset.l);
+          try { localStorage.setItem('gfk-litur', b.dataset.l); } catch {}
+          flipi.removeAttribute('open');
+        });
+        // Aðeins einn fellilisti opinn í hausnum í einu; lokast við smell utan við og Escape
+        const listar = [flipi, document.querySelector('.nav-toggle')];
+        listar.forEach((d) => d.addEventListener('toggle', () => { if (d.open) listar.forEach((x) => { if (x !== d) x.removeAttribute('open'); }); }));
+        document.addEventListener('click', (e) => listar.forEach((d) => { if (!d.contains(e.target)) d.removeAttribute('open'); }));
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') listar.forEach((d) => d.removeAttribute('open')); });
+      })();
+    </script>
   </body>
 </html>
