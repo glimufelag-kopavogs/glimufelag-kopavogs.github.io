@@ -5,6 +5,7 @@ import schedule from '../data/schedule.json';
 import motData from '../data/mot.json';
 import prices from '../data/prices.json';
 import site from '../data/site.json';
+import { endir } from '../data/mot-endir';
 const posts = (await getCollection('frettir', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
@@ -16,17 +17,6 @@ const timar = [
   ...schedule.ungmenni.map((t) => ({ d: t.dagur, fra: t.fra, til: t.til, h: krakkaHeiti(t.timi), t: t.tegund, hopur: 'Krakkar' })),
 ].sort((a, b) => a.fra.localeCompare(b.fra));
 const dagar = ['Mánudagur', 'Þriðjudagur', 'Miðvikudagur', 'Fimmtudagur', 'Föstudagur', 'Laugardagur', 'Sunnudagur'];
-// Lokadagsetning móts reiknuð úr textanum (síðasti dagur + mánuður + ár)
-const man = ['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
-const endir = (s: string) => {
-  const m = [...s.matchAll(/(\d{1,2})\.\s*([a-zéáíóúýþæöð]+)?\s*(\d{4})?/gi)];
-  const ar = s.match(/\d{4}/)?.[0];
-  const last = m.at(-1);
-  if (!last || !ar) return '';
-  const mi = man.indexOf((last[2] || [...s.matchAll(/([a-zéáíóúýþæöð]+)\s+\d{4}/gi)].at(-1)?.[1] || '').toLowerCase());
-  if (mi < 0) return '';
-  return `${ar}-${String(mi + 1).padStart(2, '0')}-${last[1].padStart(2, '0')}`;
-};
 const mot = motData.mot.map((m) => ({ ...m, endir: endir(m.dags) }));
 ---
 <Base title="Forsíða">

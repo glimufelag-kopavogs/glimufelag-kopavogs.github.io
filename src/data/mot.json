@@ -1,54 +1,46 @@
 {
-  "onn": "Haustönn 2026",
-  "heimild": "GFK_Haustonn_2026_Dagatal.html (uppfært 27. ágúst 2026)",
+  "onn": "Desember 2026 – vor 2027",
+  "heimild": "GFK_keppnisdagar_2027.md (uppfært 13. nóvember 2026) og færslur Grok-Mótaskipulags 18. nóvember 2026 í Stöðuskrá Grok og Claude",
   "mot": [
     {
-      "dags": "27. september 2026",
-      "heiti": "BJJMU 24 (Gi)",
-      "lysing": "Smiðjuvegi 28. Vigtun kl. 09:00.",
+      "dags": "5. desember 2026",
+      "heiti": "Hvítur á leik (Gi)",
+      "lysing": "Smiðjuvegi 28.",
       "tegund": "Mót",
       "til_stadfestingar": false,
       "athugasemd": ""
-    },
-    {
-      "dags": "8.–12. október 2026",
-      "heiti": "IBJJF Nogi Kids Europeans",
-      "lysing": "Keppnisferð.",
-      "tegund": "Keppnisferð",
-      "til_stadfestingar": false,
-      "athugasemd": ""
-    },
-    {
-      "dags": "29. október – 2. nóvember 2026",
-      "heiti": "IBJJF Nogi Europeans",
-      "lysing": "Keppnisferð.",
-      "tegund": "Keppnisferð",
-      "til_stadfestingar": false,
-      "athugasemd": ""
-    },
-    {
-      "dags": "14.–15. eða 21.–22. nóvember 2026",
-      "heiti": "BJÍ Íslandsmeistaramót í Gi",
-      "lysing": "",
-      "tegund": "Mót",
-      "til_stadfestingar": true,
-      "athugasemd": "Dagsetning óljós."
     },
     {
       "dags": "6. desember 2026",
       "heiti": "BJJMU 25 (Nogi)",
-      "lysing": "",
+      "lysing": "Smiðjuvegi 28.",
       "tegund": "Mót",
       "til_stadfestingar": false,
       "athugasemd": ""
     },
     {
-      "dags": "Október/nóvember",
-      "heiti": "Grettismótið",
-      "lysing": "Ekki á hendi GFK.",
+      "dags": "13.–23. janúar 2027",
+      "heiti": "IBJJF Europeans (Gi)",
+      "lysing": "Keppnisferð til Lissabon.",
+      "tegund": "Keppnisferð",
+      "til_stadfestingar": false,
+      "athugasemd": ""
+    },
+    {
+      "dags": "24. eða 31. janúar 2027",
+      "heiti": "BJJMU 26 (Nogi)",
+      "lysing": "",
       "tegund": "Mót",
       "til_stadfestingar": true,
-      "athugasemd": "Dagsetning óljós."
+      "athugasemd": "Dagsetning og staður óstaðfest."
+    },
+    {
+      "dags": "13.–14. febrúar 2027",
+      "heiti": "Grappling Industries Dublin",
+      "lysing": "Keppnisferð til Dublin.",
+      "tegund": "Keppnisferð",
+      "til_stadfestingar": false,
+      "athugasemd": ""
     }
   ]
 }
