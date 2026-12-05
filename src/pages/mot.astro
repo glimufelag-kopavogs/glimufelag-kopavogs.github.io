@@ -4,6 +4,7 @@ import site from '../data/site.json';
 import motData from '../data/mot.json';
 import Badge from '../components/Badge.astro';
 import { getCollection } from 'astro:content';
+import { endir } from '../data/mot-endir';
 const motRe = /mót|open|meistara|bjjmu|á leik|grappling|deild|grettis/i;
 const posts = (await getCollection('frettir', ({ data }) => !data.draft && motRe.test(data.title)))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
@@ -24,7 +25,7 @@ const fmt = (d: Date) => d.toLocaleDateString('is-IS', { day: 'numeric', month: 
       <p class="line">{motData.onn}</p>
       <div class="event-list">
         {motData.mot.map((m) => (
-          <div class="event">
+          <div class="event" data-endir={endir(m.dags)}>
             <div class="when">{m.dags}</div>
             <div>
               <strong>{m.heiti}</strong> {m.til_stadfestingar && <Badge />}
@@ -34,8 +35,22 @@ const fmt = (d: Date) => d.toLocaleDateString('is-IS', { day: 'numeric', month: 
           </div>
         ))}
       </div>
+      <p class="muted" id="engin-mot" hidden>Engin mót skráð í bili.</p>
     </div>
   </section>
+  <style>.event[hidden] { display: none; }</style>
+  <script is:inline>
+    // Liðin mót falin (dagurinn í dag samkvæmt íslenskum tíma)
+    (() => {
+      const idag = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Atlantic/Reykjavik' }).format(new Date());
+      let synileg = 0;
+      document.querySelectorAll('.event[data-endir]').forEach((m) => {
+        const e = m.dataset.endir;
+        if (e && e < idag) m.hidden = true; else synileg++;
+      });
+      if (!synileg) document.getElementById('engin-mot').hidden = false;
+    })();
+  </script>
 
   <section class="section section-alt">
     <div class="container split">
